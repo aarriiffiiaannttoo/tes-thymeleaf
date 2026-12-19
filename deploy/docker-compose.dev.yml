@@ -1,0 +1,19 @@
+# DEV deployment: app only (connects to existing PostgreSQL on the host VPS)
+# Usage on the server (next to a .env file holding DB credentials, IMAGE_NAME, IMAGE_TAG, APP_PORT):
+#   docker compose -f docker-compose.dev.yml up -d
+name: arif-thymeleaf-postgres
+
+services:
+  app:
+    image: ${IMAGE_NAME:?IMAGE_NAME is required}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-book_db_arifianto}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - "${APP_PORT:-8794}:8080"
